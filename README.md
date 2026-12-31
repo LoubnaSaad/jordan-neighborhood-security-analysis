@@ -1,65 +1,65 @@
-![Hajj and Umrah crowd management banner](assets/banner.svg)
+![Neighborhood Security in Jordan banner](assets/banner.svg)
 
-[![Read the report](assets/btn-report.svg)](https://drive.google.com/file/d/1pmTBS8s4wH9l8wZMmno5s7wWEZ9PfAcI/view?usp=drive_link) [![Approach](assets/btn-approach.svg)](#approach) [![What the models show](assets/btn-models.svg)](#what-the-models-show) [![Run it](assets/btn-run.svg)](#run-it)
+[![Report: part 1](assets/btn-report1.svg)](https://drive.google.com/file/d/1dfdObOb7QlsocVZZGO4TJEtCEqC2SA_2/view?usp=drive_link) [![Report: part 2](assets/btn-report2.svg)](https://drive.google.com/file/d/1RjEyuTeKnwkM_Pb6jxHNYfRD77YtiSxt/view?usp=drive_link) [![The data](assets/btn-data.svg)](#data) [![Run it](assets/btn-run.svg)](#run-it)
 
-**During Hajj and Umrah, which crowd, weather and logistics conditions go with pilgrim fatigue, satisfaction and health, and how well can they be predicted?**
+**What shapes whether people in Jordan feel safe in their neighborhood: crime they see around them, crime they have suffered, or who they are?**
 
-**Skills:** logistic regression, KNN classification, model evaluation (AIC, ROC), R
+**Skills:** categorical data analysis, chi-square tests, logistic regression, survey data, R
 
 ---
 
-## Approach
-
-![Workflow: exploration followed by three prediction tasks](assets/workflow.svg)
-
 ## Data
 
-Public Kaggle dataset: [Hajj and Umrah Crowd Management](https://www.kaggle.com/datasets/ziya07/hajj-and-umrah-crowd-management-dataset), about 10,000 records and 30 variables in six groups.
+Jordan's 2018 sample of the [World Values Survey](https://www.worldvaluessurvey.org/), about 1,200 respondents, with 15 questions in four groups.
 
-![Dataset variables grouped into six themes](assets/data_map.svg)
+![Survey variables grouped into four themes](assets/variables.svg)
 
-## Prediction tasks
+The outcome has four answer levels in the survey. It was collapsed into **secure vs. not secure**, and sparse answer levels were merged so that every cell has enough observations.
 
-![The three prediction tasks](assets/tasks.svg)
+<details>
+<summary><b>How the answers were recoded</b> (click to expand)</summary>
 
-## What the models show
+| Variable | Original answers | Recoded to |
+|---|---|---|
+| Feels secure (outcome) | Not at all secure, not very secure, don't know | Not secure |
+| Feels secure (outcome) | Quite secure, very secure | Secure |
+| Frequency items | Not at all frequently, don't know | not at all frequently |
+| Sexual harassment | Very frequently, quite frequently | Rather frequently |
+| Age (part 1) | 30 or younger, 31 to 50, over 50 | Young, middle-aged, old |
 
-**Fatigue (logistic regression).** Backward stepwise selection beat the full model with interactions. A simpler version without interaction terms gave almost the same AIC, so the interactions add little.
+</details>
 
-| Model | AIC (lower is better) |
-|---|---:|
-| Full model with all interactions | 9,091.4 |
-| Backward stepwise | **8,956.3** |
-| Without interaction terms | 8,957.5 |
+## Two parts
 
-The simplified model keeps six predictors: movement speed, weather, sound level, queue time, AR navigation success and crowd density. Three probability cut-offs were compared on the test set:
+### Part 1: categorical analysis
 
-| Cut-off | Chosen by |
-|---:|---|
-| 0.27 | maximum accuracy |
-| 0.29 | Youden index |
-| 0.35 | maximum AUC |
+Is feeling secure associated with each factor, and does the association survive once sex is controlled for?
 
-**Honest takeaway:** the Hosmer-Lemeshow test rejects the fit and the AUC stays below 0.6, so fatigue is **hard to predict** from these variables. Weak discrimination is a valid finding: it tells decision makers that crowd density and weather alone do not explain pilgrim fatigue.
+![Steps of the categorical analysis](assets/part1.svg)
+
+### Part 2: logistic regression
+
+Which factors predict feeling secure, and how well does the model classify new respondents?
+
+![Steps of the logistic regression analysis](assets/part2.svg)
 
 ## Next steps
 
-- Report accuracy, sensitivity and specificity for both KNN models
-- Try tree-based models or a regularised logistic regression for fatigue
-- Save the key plots automatically into `assets/`
+- Report odds ratios with confidence intervals for the final model
+- Compare the logistic model with a tree-based classifier
+- Use survey weights if the WVS file provides them
 
 ## Run it
 
-1. Download the Kaggle file and save it as `hajdataset.xlsx` next to the script.
-2. Open `hajj_crowd_analysis.R` in RStudio and run it top to bottom.
+1. Download the Jordan data from the World Values Survey site and prepare `data_used.xlsx` with the 15 survey questions.
+2. Create the train and test files with the commented lines at the top of each script (80/20 for part 1, 90/10 for part 2).
+3. Run `exploratory_categorical_analysis.R`, then `logistic_regression_modeling.R`.
 
 <details>
 <summary><b>R packages</b> (click to expand)</summary>
 
 ```r
-install.packages(c("ggplot2","DescTools","dplyr","GGally","gridExtra","plotROC","caTools","class",
-                   "caret","psych","readxl","MASS","ordinal","car","ResourceSelection","vcd",
-                   "pROC","cutpointr","pscl"))
+install.packages(c("readxl","epitools","dplyr","DescTools","car","caret","pROC","vcd","pscl","ResourceSelection"))
 ```
 
 </details>
